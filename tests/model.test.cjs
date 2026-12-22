@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const M=require('../app/src/main/assets/model.js');
+const d=M.fresh();M.toggle(d,'op0');assert.equal(M.plan(d).targets.length,1);
+M.toggle(d,'op0');assert.equal(M.plan(d).targets.length,0);
+const custom=M.addOperator(d,' 测试干员 ','辅助');assert.equal(custom.name,'测试干员');
+assert.throws(()=>M.addOperator(d,'测试干员','近卫'));
+assert.throws(()=>M.addOperator(d,' ','近卫'));
+assert.throws(()=>M.integer('1.5',1,99));assert.throws(()=>M.integer('',0,99));
+M.toggle(d,custom.id);M.plan(d).targets[0].quantity=4;
+const copy=M.addPlan(d,'副本',M.plan(d));copy.targets[0].quantity=9;
+assert.equal(M.plan(d).targets[0].quantity,4);
+d.active=copy.id;M.deletePlan(d,copy.id);assert.equal(d.active,'default');
+assert.throws(()=>M.deletePlan(d,'default'));
+assert.deepEqual(M.parse(JSON.stringify(d)),d);
+const invalid=JSON.parse(JSON.stringify(d));invalid.plans[0].targets[0].id='missing';assert.throws(()=>M.parse(JSON.stringify(invalid)));
+console.log('Model validation, persistence and plan isolation tests passed');
